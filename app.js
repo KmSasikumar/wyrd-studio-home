@@ -147,6 +147,8 @@ function renderNav(){
   html += `<p class="nav-label">System</p>
            <a href="#design" data-nav="design" class="${state.route==="design"?"active":""}">🎨 Design system</a>`;
   $("#main-nav").innerHTML = html;
+  const activeNav = $("#main-nav a.active");
+  if (activeNav && window.innerWidth <= 900) activeNav.scrollIntoView({block:"nearest",inline:"center"});
   $("#persona").value = state.persona;
   $("#persona-note").textContent = PERSONAS[state.persona].note;
   const topCall = document.querySelector('.top-actions a[data-nav="call"]');
