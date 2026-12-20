@@ -65,7 +65,7 @@ h3{font-size:16px;margin:0 0 var(--s2)} p{margin:0 0 var(--s3)}
 .btn-teal{background:var(--teal);border-color:var(--teal);color:#fff}
 .btn-sm{padding:5px 11px;font-size:13px} .btn-block{width:100%}
 .btn[disabled]{opacity:.5;cursor:not-allowed;transform:none}
-.input,.select{width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:var(--radius-sm);
+.input,.select{width:100%;min-width:0;text-overflow:ellipsis;padding:9px 12px;border:1px solid var(--line);border-radius:var(--radius-sm);
   background:var(--surface);color:var(--ink);font:inherit;font-size:14px}
 .input:focus,.select:focus,.btn:focus-visible,a:focus-visible{outline:3px solid var(--accent-soft);outline-offset:1px;border-color:var(--accent)}
 .search-wrap input{min-width:270px}
@@ -118,7 +118,7 @@ tr:last-child td{border-bottom:0} tbody tr:hover{background:var(--surface-2)}
 .quote{font-family:var(--display);font-size:23px;line-height:1.35;margin:0}
 .call-banner{display:flex;justify-content:space-between;gap:var(--s5);flex-wrap:wrap;align-items:center;
   background:var(--ink);color:var(--paper);border-radius:18px;padding:var(--s5) var(--s6);margin-bottom:var(--s4)}
-.call-banner .eyebrow{color:var(--accent)} [data-theme="dark"] .call-banner{background:var(--surface-2)}
+.call-banner .eyebrow{color:var(--accent)} [data-theme="dark"] .call-banner{background:var(--surface-2);color:var(--ink)}
 .countdown{font-family:var(--display);font-size:44px;line-height:1}
 .swatch{border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:var(--surface);cursor:pointer;text-align:left;padding:0;font:inherit;color:inherit;width:100%}
 .swatch i{display:block;height:64px} .swatch span{display:block;padding:10px 12px;font-size:13px}
@@ -155,3 +155,6 @@ tr:last-child td{border-bottom:0} tbody tr:hover{background:var(--surface-2)}
 }
 
 .tag-open{background:var(--accent-soft);color:var(--accent);font-weight:600}
+
+.persona-box .select{font-size:13.5px}
+@media (max-width:900px){.persona-box .select{flex:1;min-width:0}}

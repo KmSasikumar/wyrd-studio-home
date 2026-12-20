@@ -3,12 +3,12 @@
    Every screen is composed from the design-system components in styles.css. */
 
 const MODULES = [
-  {id:"home",     label:"Home",     icon:"⌂"},
-  {id:"projects", label:"Projects", icon:"▦"},
-  {id:"clients",  label:"Clients",  icon:"◎"},
+  {id:"home",     label:"Home",     icon:"🏠"},
+  {id:"projects", label:"Projects", icon:"🎬"},
+  {id:"clients",  label:"Clients",  icon:"👥"},
   {id:"finance",  label:"Finance",  icon:"₹"},
-  {id:"hiring",   label:"Hiring",   icon:"✦"},
-  {id:"sales",    label:"Sales",    icon:"↗"},
+  {id:"hiring",   label:"Hiring",   icon:"🌱"},
+  {id:"sales",    label:"Sales",    icon:"📈"},
 ];
 const PERSONAS = {
   all:      {label:"Studio lead", modules:["projects","clients","finance","hiring","sales"],
@@ -26,8 +26,8 @@ const ATTENTION = [
   {id:"a1", module:"projects", icon:"🎬", title:"Lumen launch film — final cut v4 needs your sign-off", meta:"Projects · due today 4 PM · Mira is waiting to see it on the call", waiting:"us"},
   {id:"a2", module:"clients",  icon:"☎️", title:"Call with Mira Solace (Lumen Skincare) in 10 minutes", meta:"Clients · open the call brief — last message, invoice and open asks in one place", waiting:"us", go:"call"},
   {id:"a3", module:"finance",  icon:"🧾", title:"Invoice #1042 · Lumen Skincare ₹2,40,000 — 6 days overdue", meta:"Finance · polite chase drafted, not sent. Raise it gently on the call?", waiting:"client"},
-  {id:"a4", module:"hiring",   icon:"✦",  title:"Senior editor candidate Ananya Rao — portfolio review due", meta:"Hiring · final round Thursday; two reviewers still to score", waiting:"us"},
-  {id:"a5", module:"sales",    icon:"↗",  title:"Kite & Co. proposal — no reply in 4 days", meta:"Sales · ₹6.5L brand film · a short nudge usually unblocks this", waiting:"client"},
+  {id:"a4", module:"hiring",   icon:"🌱", title:"Senior editor candidate Ananya Rao — portfolio review due", meta:"Hiring · final round Thursday; two reviewers still to score", waiting:"us"},
+  {id:"a5", module:"sales",    icon:"📈", title:"Kite & Co. proposal — no reply in 4 days", meta:"Sales · ₹6.5L brand film · a short nudge usually unblocks this", waiting:"client"},
   {id:"a6", module:"projects", icon:"🖼️", title:"Fern Hotels — homepage hero images awaiting client pick", meta:"Projects · 3 options shared Friday · delivery slips if no pick by Wednesday", waiting:"client"},
   {id:"a7", module:"finance",  icon:"💸", title:"Freelancer payouts for December — approve ₹84,500", meta:"Finance · 5 editors/colourists · pay run closes tomorrow", waiting:"us"},
   {id:"a8", module:"sales",    icon:"🤝", title:"Atlas Fitness — discovery call booked, prep notes empty", meta:"Sales · tomorrow 11 AM · inbound from the Lumen case study", waiting:"us"},
@@ -126,24 +126,31 @@ const waitTag = w => w === "us" ? '<span class="tag tag-us">● Waiting on us</s
   : w === "client" ? '<span class="tag tag-client">● Waiting on client</span>'
   : '<span class="tag tag-ok">✓ Done / clear</span>';
 const moduleLabel = id => (MODULES.find(m => m.id === id) || {}).label || id;
+const plural = (n, one, many) => `${n} ${n===1?one:(many||one+"s")}`;
+function moduleCounts(m){
+  const src = {projects:PROJECTS, clients:CLIENTS, finance:INVOICES, hiring:CANDIDATES, sales:DEALS}[m] || [];
+  return {us:src.filter(x=>x.waiting==="us").length, client:src.filter(x=>x.waiting==="client").length};
+}
 let toastTimer;
 function toast(msg){ const t=$("#toast"); t.textContent=msg; t.hidden=false;
   clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.hidden=true, 3200); }
 
 /* ---------- navigation ---------- */
 function renderNav(){
-  const usCount = m => ATTENTION.filter(a=>a.module===m && a.waiting==="us" && !state.done.has(a.id)).length;
-  let html = `<a href="#home" data-nav="home" class="${state.route==="home"?"active":""}">⌂ Home</a>
-              <a href="#call" data-nav="call" class="${state.route==="call"?"active":""}">☎ Before the client call</a>
+  const usCount = m => moduleCounts(m).us;
+  let html = `<a href="#home" data-nav="home" class="${state.route==="home"?"active":""}">🏠 Home</a>
+              ${state.persona==="editor"?"":`<a href="#call" data-nav="call" class="${state.route==="call"?"active":""}">📞 Before the client call</a>`}
               <p class="nav-label">Your tools</p>`;
   html += MODULES.filter(m=>allowed().includes(m.id)).map(m =>
     `<a href="#${m.id}" data-nav="${m.id}" class="${state.route===m.id?"active":""}">${m.icon} ${m.label}
        ${usCount(m.id)?`<span class="count">${usCount(m.id)} on us</span>`:""}</a>`).join("");
   html += `<p class="nav-label">System</p>
-           <a href="#design" data-nav="design" class="${state.route==="design"?"active":""}">◐ Design system</a>`;
+           <a href="#design" data-nav="design" class="${state.route==="design"?"active":""}">🎨 Design system</a>`;
   $("#main-nav").innerHTML = html;
   $("#persona").value = state.persona;
   $("#persona-note").textContent = PERSONAS[state.persona].note;
+  const topCall = document.querySelector('.top-actions a[data-nav="call"]');
+  if (topCall) topCall.style.display = state.persona==="editor" ? "none" : "";
 }
 function go(route){
   if (MODULES.some(m=>m.id===route) && route!=="home" && !allowed().includes(route)){
@@ -169,33 +176,47 @@ function emptyState(title, sub){
 
 /* ---------- HOME: what needs my attention today ---------- */
 function viewHome(){
-  const mine = ATTENTION.filter(a => allowed().includes(a.module));
+  const mine = ATTENTION.filter(a => allowed().includes(a.module))
+    .filter(a => !(state.persona==="editor" && a.go==="call"))
+    .map(a => {
+      let meta = a.meta;
+      if (!allowed().includes("finance")) meta = meta.replace(", invoice and open asks", " and open asks").replace("invoice and ", "");
+      if (state.persona==="editor") meta = meta.replace(" · Mira is waiting to see it on the call", " · Mira is waiting to see it");
+      return {...a, meta};
+    });
   const us = mine.filter(a=>a.waiting==="us" && !state.done.has(a.id));
   const them = mine.filter(a=>a.waiting==="client");
   const shown = byFilter(mine);
   const personaLine = state.persona==="all"
     ? "Across Projects, Clients, Finance, Hiring and Sales — one list, sorted by whose move it is."
-    : `Trimmed for the ${PERSONAS[state.persona].label}: only ${allowed().map(moduleLabel).join(" + ")}. Switch persona (top-left) to see the full studio.`;
+    : `Trimmed for ${state.persona==="ops"?"Ops":"the "+PERSONAS[state.persona].label}: only ${allowed().map(moduleLabel).join(" + ")}. Switch persona (top-left) to see the full studio.`;
   return `
   <section class="hero">
     <p class="eyebrow">What needs my attention today</p>
     <h2>${us.length} thing${us.length===1?"":"s"} waiting on us, ${them.length} waiting on clients.</h2>
     <p class="muted">${personaLine}</p>
     <div class="chip-row">
-      <a class="btn btn-primary" href="#call" data-nav="call">☎ Open the client-call brief</a>
-      <button class="btn" data-filter-jump="us">Show only “waiting on us”</button>
+      ${state.persona==="editor"
+        ? `<a class="btn btn-primary" href="#projects" data-nav="projects">🎬 Open Projects</a>`
+        : `<a class="btn" href="#call" data-nav="call">📞 Open the client-call brief</a>`}
     </div>
   </section>
 
   <div class="grid grid-3" style="margin-bottom:var(--s5)">
     <div class="card"><p class="eyebrow">Waiting on us</p><p class="stat">${us.length}</p><p class="small muted">Our move. Clear these first.</p></div>
     <div class="card"><p class="eyebrow">Waiting on client</p><p class="stat">${them.length}</p><p class="small muted">Their move. One gentle nudge each.</p></div>
-    <div class="card"><p class="eyebrow">Next call</p><p class="stat" id="home-countdown">10:00</p><p class="small muted">Mira Solace · Lumen Skincare</p></div>
+    ${state.persona==="editor"
+      ? `<div class="card"><p class="eyebrow">Clients</p><p class="stat">${moduleCounts("clients").us}</p><p class="small muted">${plural(moduleCounts("clients").us,"client")} waiting on us</p></div>`
+      : `<div class="card"><p class="eyebrow">Next call</p><p class="stat" id="home-countdown">10:00</p><p class="small muted">Mira Solace · Lumen Skincare</p></div>`}
   </div>
 
   <div class="toolbar"><h2 style="margin:0">Today, across ${state.persona==="all"?"all five parts":"your tools"}</h2>${filterChips()}</div>
-  <div class="grid">
-    ${shown.length ? shown.map(a=>`
+  ${shown.length ? ["us","client"].map(w=>{
+      const group = shown.filter(a=>a.waiting===w);
+      if (!group.length) return "";
+      return `<h3 style="margin:var(--s4) 0 var(--s3)"><span style="color:var(--${w==="us"?"red":"amber"})">●</span>
+        Waiting on ${w==="us"?"us":"clients"} <span class="muted small">(${group.length})</span></h3>
+      <div class="grid">${group.map(a=>`
       <article class="attn ${state.done.has(a.id)?"done":""}">
         <span class="attn-icon" aria-hidden="true">${a.icon}</span>
         <div style="flex:1">
@@ -205,21 +226,20 @@ function viewHome(){
             <span class="tag tag-neutral">${moduleLabel(a.module)}</span></div>
         </div>
         <div style="display:grid;gap:6px">
-          ${a.go?`<a class="btn btn-sm btn-primary" href="#${a.go}" data-nav="${a.go}">Open brief</a>`:""}
+          ${a.go?`<a class="btn btn-sm" href="#${a.go}" data-nav="${a.go}">Open brief</a>`:""}
           <button class="btn btn-sm" data-done="${a.id}">${state.done.has(a.id)?"Undo":"Mark done"}</button>
         </div>
-      </article>`).join("")
+      </article>`).join("")}</div>`;}).join("")
     : emptyState("Nothing here — nicely done.","No items match this filter. Try “Everything”.")}
-  </div>
 
-  <div class="section-head"><h2 style="margin:0">Your tools</h2>
+  <div class="section-head"><h2 style="margin:0">Your ${allowed().length===5?"five tools":"tools"}</h2>
     <span class="small muted">${allowed().length} of 5 visible in this persona</span></div>
   <div class="grid grid-3">
     ${MODULES.filter(m=>allowed().includes(m.id)).map(m=>{
-      const items = ATTENTION.filter(a=>a.module===m.id);
+      const items = mine.filter(a=>a.module===m.id); const mc = moduleCounts(m.id);
       return `<a class="card" href="#${m.id}" data-nav="${m.id}" style="text-decoration:none">
         <p class="eyebrow">${m.icon} ${m.label}</p>
-        <h3>${items.filter(a=>a.waiting==="us").length} waiting on us · ${items.filter(a=>a.waiting==="client").length} on clients</h3>
+        <h3>${mc.us} waiting on us · ${mc.client} on client${mc.client===1?"":"s"}</h3>
         <p class="small muted">${esc((items[0]||{}).title || "All clear today.")}</p>
         <span class="tag tag-open">Open ${m.label} →</span></a>`;}).join("")}
   </div>`;
@@ -228,13 +248,19 @@ function viewHome(){
 /* ---------- BEFORE THE CLIENT CALL ---------- */
 function viewCall(){
   const c = CLIENTS.find(x=>x.id===state.callClient) || CLIENTS[0];
-  const prepItems = ["Last message read (below)","Open asks split: us vs them","Invoice status known","One clear ask to end the call with"];
+  const prepItems = ["Last message read (above)","Open asks split: us vs them",
+    allowed().includes("finance") ? "Invoice status known" : "Project status known",
+    "One clear ask to end the call with"];
+  const moneyFree = t => allowed().includes("finance") && allowed().includes("sales") ? true
+    : !/invoice|retainer|paperwork|signatory|finance|₹/i.test(t);
+  const asksUs = c.asksUs.filter(moneyFree), asksThem = c.asksThem.filter(moneyFree);
+  const showValue = allowed().includes("finance") || allowed().includes("sales");
   const prepDone = prepItems.filter((_,i)=>state.prep.has(c.id+i)).length;
   return `
   <div class="call-banner">
     <div><p class="eyebrow">Before the client call</p>
       <h2 style="color:inherit;margin:4px 0">${esc(c.person)} · ${esc(c.name)}</h2>
-      <p class="small" style="opacity:.8;margin:0">${esc(c.role)} · ${esc(c.since)} · ${esc(c.value)}</p></div>
+      <p class="small" style="opacity:.8;margin:0">${esc(c.role)} · ${esc(c.since)}${showValue?` · ${esc(c.value)}`:""}</p></div>
     <div style="text-align:right"><p class="small" style="opacity:.8;margin:0">Call starts in</p>
       <p class="countdown" id="call-countdown">10:00</p></div>
   </div>
@@ -254,25 +280,27 @@ function viewCall(){
   </section>
 
   <div class="grid grid-2" style="margin-bottom:var(--s4)">
-    <section class="card"><h3>● Waiting on us</h3>
-      ${c.asksUs.map(a=>`<p>• ${esc(a)}</p>`).join("")}</section>
-    <section class="card"><h3>● Waiting on ${esc(c.name)}</h3>
-      ${c.asksThem.map(a=>`<p>• ${esc(a)}</p>`).join("")}</section>
+    <section class="card"><h3><span style="color:var(--red)">●</span> Waiting on us</h3>
+      ${asksUs.map(a=>`<p>• ${esc(a)}</p>`).join("") || '<p class="muted small">Nothing in your tools.</p>'}</section>
+    <section class="card"><h3><span style="color:var(--amber)">●</span> Waiting on ${esc(c.name)}</h3>
+      ${asksThem.map(a=>`<p>• ${esc(a)}</p>`).join("") || '<p class="muted small">Nothing in your tools.</p>'}</section>
   </div>
 
   <div class="section-head"><h2 style="margin:0">Pulled from every part of the app</h2>
-    <span class="small muted">Same client, five tools, one page</span></div>
+    <span class="small muted">Same client, ${allowed().length===5?"five tools":"your tools"}, one page</span></div>
   <div class="grid grid-2">
-    <section class="card"><p class="eyebrow">▦ Projects</p><h3>${esc(c.project.name)}</h3>
+    ${allowed().includes("projects")?`<section class="card"><p class="eyebrow">🎬 Projects</p><h3>${esc(c.project.name)}</h3>
       <p class="small muted">${esc(c.project.status)} · ${c.project.progress}%</p>
       <div class="progress" aria-label="${c.project.progress}% complete"><i style="width:${c.project.progress}%"></i></div>
-      <p class="small" style="margin-top:10px"><strong>Next:</strong> ${esc(c.project.next)}</p></section>
-    <section class="card"><p class="eyebrow">₹ Finance</p><h3>${esc(c.finance.line)}</h3>
-      <p class="small muted">${esc(c.finance.note)}</p></section>
-    <section class="card"><p class="eyebrow">✦ Hiring</p><h3>${esc(c.hiring.line)}</h3>
-      <p class="small muted">${esc(c.hiring.note)}</p></section>
-    <section class="card"><p class="eyebrow">↗ Sales</p><h3>${esc(c.sales.line)}</h3>
-      <p class="small muted">${esc(c.sales.note)}</p></section>
+      <p class="small" style="margin-top:10px"><strong>Next:</strong> ${esc(c.project.next)}</p></section>`:""}
+    <section class="card"><p class="eyebrow">👥 Clients</p><h3>${esc(c.person)} · ${esc(c.health)}</h3>
+      <p class="small muted">${esc(c.since)} · last contact ${esc(c.lastWhen)}</p></section>
+    ${allowed().includes("finance")?`<section class="card"><p class="eyebrow">₹ Finance</p><h3>${esc(c.finance.line)}</h3>
+      <p class="small muted">${esc(c.finance.note)}</p></section>`:""}
+    ${allowed().includes("hiring")?`<section class="card"><p class="eyebrow">🌱 Hiring</p><h3>${esc(c.hiring.line)}</h3>
+      <p class="small muted">${esc(c.hiring.note)}</p></section>`:""}
+    ${allowed().includes("sales")?`<section class="card"><p class="eyebrow">📈 Sales</p><h3>${esc(c.sales.line)}</h3>
+      <p class="small muted">${esc(c.sales.note)}</p></section>`:""}
   </div>
 
   <section class="card" style="margin-top:var(--s4)">
@@ -311,7 +339,7 @@ function viewClients(){
     <td><span class="tag ${c.healthTag}">${esc(c.health)}</span><br><span class="small muted">${esc(c.value)}</span></td>
     <td class="small" style="max-width:340px">${esc(c.lastSaid)}<br><span class="muted">${esc(c.lastWhen)}</span></td>
     <td>${waitTag(c.waiting)}</td>
-    <td><button class="btn btn-sm btn-primary" data-brief="${c.id}">Call brief</button></td></tr>`);
+    <td><button class="btn btn-sm" data-brief="${c.id}">Call brief</button></td></tr>`);
   return tableView("Clients","One row per client, with the last thing they said — so nobody walks into a call cold.",
     ["Client","Health","Last thing they said","Whose move?",""], rows, "No clients in this state");
 }
@@ -348,19 +376,20 @@ function viewSales(){
 
 /* ---------- DESIGN SYSTEM page ---------- */
 const SWATCHES = [
-  ["Paper","#FAF7F1","Page background"],["Surface","#FFFFFF","Cards"],["Ink","#1C1917","Text"],
-  ["Wyrd orange","#E4572E","Primary action"],["Teal","#0F766E","Progress / sales"],
-  ["Amber","#B45309","Waiting on client"],["Red","#B91C1C","Waiting on us"],
-  ["Green","#15803D","Done / paid"],["Violet","#6D28D9","Hiring"],["Blue","#1D4ED8","Info"],
+  ["Paper","#FAF7F1","#161311","Page background"],["Surface","#FFFFFF","#211D1A","Cards"],["Ink","#1C1917","#F5EFE6","Text"],
+  ["Wyrd orange","#E4572E","#FF7A4D","Primary action"],["Teal","#0F766E","#2DD4BF","Progress / sales"],
+  ["Amber","#B45309","#FBBF24","Waiting on client"],["Red","#B91C1C","#FCA5A5","Waiting on us"],
+  ["Green","#15803D","#86EFAC","Done / paid"],["Violet","#6D28D9","#C4B5FD","Hiring"],["Blue","#1D4ED8","#93C5FD","Info"],
 ];
 function viewDesign(){
   const tabs = [["components","Components"],["colour","Colour"],["type","Type & spacing"]];
   let body = "";
   if (state.dsTab==="colour"){
     body = `<p class="muted">Click any swatch to copy its hex. Colour means something here: <strong>red = waiting on us</strong>, <strong>amber = waiting on the client</strong> — on every screen, no exceptions.</p>
-      <div class="grid grid-4">${SWATCHES.map(([n,hex,use])=>`
+      <div class="grid grid-4">${SWATCHES.map(([n,light,dark,use])=>{ const hex =
+        document.documentElement.dataset.theme==="dark" ? dark : light; return `
         <button class="swatch" data-copy="${hex}"><i style="background:${hex}"></i>
-        <span><strong>${n}</strong> · ${hex}<br><span class="muted">${use}</span></span></button>`).join("")}</div>`;
+        <span><strong>${n}</strong> · ${hex}<br><span class="muted">${use}</span></span></button>`;}).join("")}</div>`;
   } else if (state.dsTab==="type"){
     body = `<div class="card">
       ${[["Display / 34","Georgia, for headings with a voice","font-family:var(--display);font-size:34px"],
@@ -394,13 +423,13 @@ function viewDesign(){
           `<button class="${i===0?"active":""}" data-dstab="${t}">${t}</button>`).join("")}</div>
         <p class="small muted" id="ds-tab-out" style="margin-top:10px">Showing: Overview</p></section>
       <section class="card"><h3>Card + progress</h3>
-        <p class="eyebrow">▦ Projects</p><h3>Lumen — launch film</h3>
+        <p class="eyebrow">🎬 Projects</p><h3>Lumen — launch film</h3>
         <div class="progress"><i style="width:85%"></i></div>
         <p class="small muted" style="margin-top:8px">85% · final cut v4 in review</p></section>
       <section class="card"><h3>Table row</h3><div class="table-wrap" style="box-shadow:none"><table>
         <tbody><tr><td><strong>#1042</strong></td><td>Lumen Skincare</td><td>₹2,40,000</td><td>${waitTag("client")}</td></tr></tbody></table></div></section>
       <section class="card"><h3>Alert</h3>
-        <div class="alert" id="ds-alert"><span>⚠️</span><p class="small" style="margin:0"><strong>Invoice #1042 is 6 days overdue.</strong>
+        <div class="alert" id="ds-alert"><span aria-hidden="true">🔔</span><p class="small" style="margin:0"><strong>Invoice #1042 is 6 days overdue.</strong>
         Mira said finance is processing it — acknowledge on the call, don’t chase hard.</p>
         <button data-dismiss="ds-alert" aria-label="Dismiss alert">✕</button></div></section>
       <section class="card"><h3>Empty state</h3>
@@ -506,6 +535,7 @@ function applyTheme(t){
   const btn = $("#theme-toggle");
   btn.textContent = t==="dark" ? "☀️ Light theme" : "🌙 Dark theme";
   btn.setAttribute("aria-pressed", t==="dark");
+  if (state.route==="design") render();
 }
 $("#theme-toggle").addEventListener("click", ()=>
   applyTheme(document.documentElement.dataset.theme==="dark" ? "light" : "dark"));
