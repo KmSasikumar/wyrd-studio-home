@@ -133,13 +133,23 @@ tr:last-child td{border-bottom:0} tbody tr:hover{background:var(--surface-2)}
 .toolbar{display:flex;justify-content:space-between;gap:var(--s3);flex-wrap:wrap;margin-bottom:var(--s4)}
 .table-wrap{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
 
+#main:focus{outline:none}
 @media (max-width:900px){
   .shell{grid-template-columns:1fr}
-  .sidebar{position:static;height:auto;padding:var(--s4)}
-  .nav{flex-direction:row;flex-wrap:wrap} .nav a{padding:8px 11px} .nav-label{display:none}
+  /* Compact phone header: the last thing the client said must stay above the fold. */
+  .sidebar{position:static;height:auto;padding:var(--s3) var(--s4);gap:var(--s3)}
+  .brand-mark{width:34px;height:34px;font-size:19px} .brand strong{font-size:18px}
+  .persona-box{padding:var(--s2) var(--s3);display:flex;align-items:center;gap:var(--s3)}
+  .persona-box label{margin:0;white-space:nowrap} .persona-note{display:none}
+  .nav{flex-direction:row;flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}
+  .nav a{padding:7px 10px;white-space:nowrap;font-size:14px} .nav-label{display:none}
   .nav .count{display:none} .side-hint{display:none}
-  .content{padding:var(--s4)} h1{font-size:28px}
+  .sidebar{position:relative} .side-foot{margin:0;position:absolute;top:var(--s3);right:var(--s4)}
+  #theme-toggle{width:auto;padding:6px 12px;font-size:13px}
+  .content{padding:var(--s4)} h1{font-size:26px}
+  .topbar{margin-bottom:var(--s4);gap:var(--s3)}
   .grid-2,.grid-3,.grid-4{grid-template-columns:1fr}
-  .search-wrap,.search-wrap input{width:100%;min-width:0} .top-actions{width:100%}
-  .hero{padding:var(--s5)} .quote{font-size:20px} .countdown{font-size:36px}
+  .search-wrap{flex:1} .search-wrap input{min-width:0} .top-actions{width:100%}
+  .hero{padding:var(--s5)} .quote{font-size:20px} .countdown{font-size:34px}
+  .call-banner{padding:var(--s4)} .card{padding:var(--s4)}
 }
