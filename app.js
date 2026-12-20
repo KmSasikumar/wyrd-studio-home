@@ -158,7 +158,7 @@ function go(route){
 
 /* ---------- shared bits ---------- */
 function filterChips(){
-  const f = [["all","Everything"],["us","● Waiting on us"],["client","● Waiting on client"]];
+  const f = [["all","Everything"],["us",'<span style="color:var(--red)">●</span> Waiting on us'],["client",'<span style="color:var(--amber)">●</span> Waiting on client']];
   return `<div class="chip-row" role="group" aria-label="Filter by who we are waiting on">
     ${f.map(([v,l])=>`<button class="chip ${state.filter===v?"active":""}" data-filter="${v}">${l}</button>`).join("")}</div>`;
 }
@@ -221,7 +221,7 @@ function viewHome(){
         <p class="eyebrow">${m.icon} ${m.label}</p>
         <h3>${items.filter(a=>a.waiting==="us").length} waiting on us · ${items.filter(a=>a.waiting==="client").length} on clients</h3>
         <p class="small muted">${esc((items[0]||{}).title || "All clear today.")}</p>
-        <span class="tag tag-info">Open ${m.label} →</span></a>`;}).join("")}
+        <span class="tag tag-open">Open ${m.label} →</span></a>`;}).join("")}
   </div>`;
 }
 
@@ -255,9 +255,9 @@ function viewCall(){
 
   <div class="grid grid-2" style="margin-bottom:var(--s4)">
     <section class="card"><h3>● Waiting on us</h3>
-      ${c.asksUs.map(a=>`<p>☐ ${esc(a)}</p>`).join("")}</section>
+      ${c.asksUs.map(a=>`<p>• ${esc(a)}</p>`).join("")}</section>
     <section class="card"><h3>● Waiting on ${esc(c.name)}</h3>
-      ${c.asksThem.map(a=>`<p>☐ ${esc(a)}</p>`).join("")}</section>
+      ${c.asksThem.map(a=>`<p>• ${esc(a)}</p>`).join("")}</section>
   </div>
 
   <div class="section-head"><h2 style="margin:0">Pulled from every part of the app</h2>
