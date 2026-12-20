@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wyrd — Studio Home</title>
+<meta name="description" content="Five studio tools, one home: Projects, Clients, Finance, Hiring and Sales.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23E4572E'/><text x='50' y='68' font-size='58' text-anchor='middle' fill='white' font-family='Georgia'>W</text></svg>">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="shell">
+  <aside class="sidebar" aria-label="Primary">
+    <a class="brand" href="#home" data-nav="home">
+      <span class="brand-mark" aria-hidden="true">W</span>
+      <span><strong>Wyrd</strong><small>Studio Home</small></span>
+    </a>
+
+    <div class="persona-box">
+      <label for="persona">I’m here as</label>
+      <select id="persona" class="select" aria-label="Choose persona">
+        <option value="all">Studio lead — everything</option>
+        <option value="editor">Editor — Projects + Clients</option>
+        <option value="producer">Producer — Projects, Clients, Hiring</option>
+        <option value="ops">Ops — Finance + Sales + Clients</option>
+      </select>
+      <p id="persona-note" class="persona-note"></p>
+    </div>
+
+    <nav id="main-nav" class="nav" aria-label="Studio tools"></nav>
+
+    <div class="side-foot">
+      <button id="theme-toggle" class="btn btn-ghost btn-block" type="button" aria-pressed="false">🌙 Dark theme</button>
+      <p class="side-hint">One home for the whole studio.<br>Nothing lives in five tabs any more.</p>
+    </div>
+  </aside>
+
+  <div class="content">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow" id="top-eyebrow">Monday · Studio day</p>
+        <h1 id="page-title">Home</h1>
+      </div>
+      <div class="top-actions">
+        <label class="search-wrap">
+          <span class="sr-only">Search everything</span>
+          <input id="global-search" class="input" type="search" placeholder="Search clients, projects, invoices…" autocomplete="off">
+        </label>
+        <a class="btn btn-primary" href="#call" data-nav="call">☎ Client call in <span id="top-countdown">10:00</span></a>
+      </div>
+    </header>
+    <div id="search-results" class="search-results" hidden></div>
+    <main id="main" tabindex="-1"></main>
+    <footer class="footer">Wyrd Studio Home · Part 2 — Five apps, one home · Sample data for demonstration</footer>
+  </div>
+</div>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>
